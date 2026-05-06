@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+streamlit
+requests
+pandas
+pydantic-settings
+pytest
+httpx
+loguru
