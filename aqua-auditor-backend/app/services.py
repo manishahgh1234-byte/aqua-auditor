@@ -5,6 +5,11 @@ REGIONAL_WUE_L_PER_KWH: dict[Region, float] = {
     "Bengaluru": 2.1,
     "Virginia": 1.8,
     "Dublin": 1.2,
+    "Oregon": 1.1,
+    "Frankfurt": 1.4,
+    "Singapore": 2.0,
+    "Tokyo": 1.5,
+    "Sydney": 1.3,
 }
 
 DEFAULT_ENERGY_KWH_PER_TOKEN = 0.5 / (50.0 * REGIONAL_WUE_L_PER_KWH["Virginia"])

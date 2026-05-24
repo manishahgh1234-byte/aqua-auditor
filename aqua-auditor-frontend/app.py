@@ -24,6 +24,11 @@ REGIONS: list[Region] = [
     Region("Bengaluru", "BENGALURU-SEC-01"),
     Region("Virginia", "VIRGINIA-VA-02"),
     Region("Dublin", "DUBLIN-IE-03"),
+    Region("Oregon", "OREGON-US-04"),
+    Region("Frankfurt", "FRANKFURT-DE-05"),
+    Region("Singapore", "SINGAPORE-SG-06"),
+    Region("Tokyo", "TOKYO-JP-07"),
+    Region("Sydney", "SYDNEY-AU-08"),
 ]
 
 
@@ -46,6 +51,16 @@ def api_calculate(tokens: int, region: str) -> dict:
     )
     r.raise_for_status()
     return r.json()
+
+
+def check_backend_health() -> bool:
+    try:
+        r = requests.get(f"{BACKEND_URL}/healthz", timeout=2)
+        if r.status_code == 200 and r.json().get("status") == "ok":
+            return True
+    except Exception:
+        pass
+    return False
 
 
 st.set_page_config(page_title="Aqua‑Auditor", page_icon="💧", layout="wide")
@@ -347,21 +362,31 @@ CSS = f"""
 st.markdown(CSS, unsafe_allow_html=True)
 
 
+is_online = check_backend_health()
+status_text = "ONLINE" if is_online else "OFFLINE"
+status_color = "#34d399" if is_online else "#ef4444"
+status_glow = "rgba(52, 211, 153, 0.6)" if is_online else "rgba(239, 68, 68, 0.6)"
+animation_style = "animation: pulse 1.5s ease-in-out infinite;" if is_online else "animation: none;"
+
 with st.sidebar:
     st.markdown(
-        """
+        f"""
         <div class="side-meta">
           <div class="k">Maintained By</div>
           <div class="v">Aqua Infrastructure Team</div>
           <div class="k">Deployment ID</div>
           <div class="v">AQUA-2026-PRO</div>
-          <div class="k">Backend</div>
-          <div class="v"><span class="muted">AQUA_BACKEND_URL</span></div>
+          <div class="k">Backend Status</div>
+          <div class="v" style="display:flex; align-items:center; gap:8px;">
+            <span style="width: 8px; height: 8px; border-radius: 999px; background: {status_color}; box-shadow: 0 0 8px {status_glow}; {animation_style}"></span>
+            <span style="color: {status_color}; font-weight: 800; font-size: 13px;">{status_text}</span>
+          </div>
+          <div class="k">Backend URL</div>
+          <div class="v" style="font-size:11px; word-break:break-all;"><span class="muted">{BACKEND_URL}</span></div>
         </div>
         """,
         unsafe_allow_html=True,
     )
-    st.caption(BACKEND_URL)
 
 
 selected_region_name = st.session_state.get("selected_region", "Bengaluru")
@@ -524,8 +549,22 @@ with right:
             error = str(e)
 
     if error:
-        st.error("Backend request failed.")
-        st.caption(error)
+        st.error("🔌 Backend Connection Offline")
+        st.markdown(
+            f"""
+            <div style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); border-radius: 12px; padding: 16px; margin-top: 10px; margin-bottom: 10px;">
+              <p style="margin: 0; font-weight: 700; color: #ef4444; font-size: 14px;">Unable to contact the Aqua-Auditor API.</p>
+              <p style="margin: 8px 0 0 0; font-size: 12px; color: #475569; line-height: 1.5;">
+                <strong>Troubleshooting Steps:</strong><br/>
+                1. Make sure the backend server is running (e.g., run <code style="color: #0284c7; font-weight: bold;">docker compose up</code> or run the FastAPI server locally).<br/>
+                2. Verify that your <code style="color: #0284c7; font-weight: bold;">AQUA_BACKEND_URL</code> environment variable is set correctly (currently: <code>{BACKEND_URL}</code>).<br/>
+                3. If deploying publicly, ensure both the frontend and backend are hosted on public URLs and properly linked.
+              </p>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        st.caption(f"Error details: {error}")
         st.markdown("</div>", unsafe_allow_html=True)
     else:
         if result is None:

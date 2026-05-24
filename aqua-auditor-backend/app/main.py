@@ -1,5 +1,6 @@
 import sys
 from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
 from loguru import logger
 from app.config import settings
 from app.routers import health, calculate, regions
@@ -10,6 +11,15 @@ logger.add(sys.stdout, format="<green>{time:YYYY-MM-DD HH:mm:ss}</green> | <leve
 
 def create_app() -> FastAPI:
     application = FastAPI(title=settings.app_name, version=settings.app_version)
+    
+    # Enable CORS for frontend API consumption
+    application.add_middleware(
+        CORSMiddleware,
+        allow_origins=["*"],
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
     
     application.include_router(health.router, tags=["Health"])
     application.include_router(calculate.router, tags=["Calculation"])

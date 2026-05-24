@@ -1,7 +1,7 @@
 from typing import Literal
 from pydantic import BaseModel, Field
 
-Region = Literal["Bengaluru", "Virginia", "Dublin"]
+Region = Literal["Bengaluru", "Virginia", "Dublin", "Oregon", "Frankfurt", "Singapore", "Tokyo", "Sydney"]
 
 class CalcRequest(BaseModel):
     region: Region = Field(...)
